@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f6b4f">
+  <title>BoloBharo · ASHA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Ol+Chiki&family=Noto+Sans+Meetei+Mayek&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>BoloBharo <span class="tag">बोलो, भरो</span></div>
+    <button id="langBtn" class="chip" type="button" aria-haspopup="dialog"><span aria-hidden="true">🌐</span> <b id="langName">हिन्दी</b></button>
+    <label class="asha-pick">ASHA
+      <select id="asha">
+        <option>Kamla · Rampur</option>
+        <option>Sarita · Lakhanpur</option>
+        <option>Selvi · Madurai</option>
+      </select>
+    </label>
+    <a class="link" href="/anm" target="_blank" rel="noopener">ANM<span class="long"> dashboard</span> →</a>
+  </header>
+
+  <main class="stage">
+    <section class="phone" aria-label="Visit conversation">
+      <div class="phone-head">
+        <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle id="ringFg" cx="18" cy="18" r="15" class="ring-fg"/></svg>
+        <div class="head-text"><b id="formTitle">BoloBharo</b><small id="progressText">0 / 6</small></div>
+        <button id="newVisit" class="ghost light" type="button">New visit</button>
+      </div>
+
+      <div class="voice" id="voice" data-state="idle">
+        <canvas id="viz" aria-hidden="true"></canvas>
+        <button id="orb" class="orb" type="button" aria-label="Speak">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-2.07A7 7 0 0 0 19 12h-2Z"/></svg>
+        </button>
+        <div class="state" id="stateText" aria-live="polite">Tap to speak</div>
+        <div class="caption" id="caption" dir="auto"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div id="chat" class="chat" aria-live="polite"></div>
+
+      <div class="composer">
+        <label class="toggle"><input id="handsFree" type="checkbox" checked> <span>Hands-free</span></label>
+        <span class="tags"><span id="modeTag" class="mode"></span><span id="voiceTag" class="mode"></span></span>
+        <button id="mute" class="ghost small" type="button" aria-label="Mute spoken replies" aria-pressed="false">🔊</button>
+        <button id="typeToggle" class="ghost small" type="button">Type</button>
+      </div>
+      <form id="typeForm" class="typeform" hidden>
+        <input id="typeInput" autocomplete="off" dir="auto" placeholder="…">
+        <button type="submit" aria-label="Send">➤</button>
+      </form>
+
+      <div id="welcome" class="welcome">
+        <div class="hero-orb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1>बोलो, भरो</h1>
+        <p class="sub">Speak one visit note. BoloBharo fills every register, reads it back, and alerts the ANM if a baby is in danger.</p>
+        <button id="start" class="primary" type="button">Start visit</button>
+        <button id="pickLang" class="ghost" type="button">🌐 <span id="welcomeLang">हिन्दी</span> · change language</button>
+        <p class="tiny" id="envNote"></p>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-head">
+        <h2>Filling live</h2>
+        <span class="hint">Register fields from the voice note</span>
+      </div>
+      <ul id="fields" class="fields"></ul>
+      <div id="notes" class="notes"></div>
+      <div id="result"></div>
+      <p id="note" class="note"></p>
+    </aside>
+  </main>
+
+  <dialog id="langDialog" class="lang-dialog">
+    <form method="dialog">
+      <header><h2>Choose language · भाषा चुनें</h2><button class="ghost small" value="close" aria-label="Close">✕</button></header>
+      <p class="tiny" id="langHelp"></p>
+      <div id="langGrid" class="lang-grid"></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

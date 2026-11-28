@@ -1,0 +1,18 @@
+services:
+  bolobharo:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # All optional. The app starts and works without any keys
+      # (12 built-in language packs, browser speech, rule-based parser).
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - BOLOBHARO_FORM=${BOLOBHARO_FORM:-hbnc}
+    volumes:
+      - bolobharo-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  bolobharo-data:

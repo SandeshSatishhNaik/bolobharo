@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BoloBharo · ANM dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Bengali&family=Noto+Sans+Tamil&family=Noto+Sans+Telugu&family=Noto+Sans+Kannada&family=Noto+Sans+Malayalam&family=Noto+Sans+Gujarati&family=Noto+Sans+Gurmukhi&family=Noto+Sans+Oriya&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="anm">
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>BoloBharo <span class="tag">ANM supervisor</span></div>
+    <span class="live">LIVE</span>
+    <label class="toggle"><input id="alertsOnly" type="checkbox"> Alerts only</label>
+    <button id="reset" class="ghost small" type="button">Reset demo data</button>
+    <a class="link" href="/">ASHA app →</a>
+  </header>
+
+  <section class="stats">
+    <div><b id="sTotal">0</b><span>visits recorded</span></div>
+    <div class="red"><b id="sAlerts">0</b><span>need referral</span></div>
+    <div><b id="sZero">–</b><span>zero-edit rate</span></div>
+    <div><span>languages spoken</span><div id="sLangs" class="langstats"></div></div>
+  </section>
+
+  <main class="board">
+    <table>
+      <thead><tr><th>Saved</th><th>ASHA</th><th>Language</th><th>Mother</th><th>Day</th><th>Weight</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <aside id="detail" class="detail"></aside>
+  </main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="anm.js"></script>
+</body>
+</html>
