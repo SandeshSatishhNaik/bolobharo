@@ -29,6 +29,21 @@ except ImportError:
 
 from engine import gemini
 
+# Load .env file automatically
+_env_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+if os.path.exists(_env_file):
+    try:
+        with open(_env_file, "r", encoding="utf-8") as _f:
+            for _line in _f:
+                _line = _line.strip()
+                if _line and not _line.startswith("#") and "=" in _line:
+                    _k, _v = _line.split("=", 1)
+                    _k, _v = _k.strip(), _v.strip().strip("'").strip('"')
+                    if _k and _k not in os.environ:
+                        os.environ[_k] = _v
+    except Exception:
+        pass
+
 SARVAM = "https://api.sarvam.ai"
 SARVAM_KEY = os.environ.get("SARVAM_API_KEY", "").strip()
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -110,9 +125,20 @@ def _espeak_langs():
 ESPEAK_LANGS = _espeak_langs()
 
 
-def tts_route(code, sarvam_supported):
+SARVAM_DIRECT_LANGS = {
+    "hi-IN", "en-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN",
+    "mr-IN", "gu-IN", "ml-IN", "pa-IN", "od-IN"
+}
+SARVAM_FALLBACK_LANGS = {
+    "as-IN": "bn-IN", "mai-IN": "hi-IN", "ne-IN": "hi-IN", "kok-IN": "mr-IN",
+    "doi-IN": "hi-IN", "brx-IN": "hi-IN", "sa-IN": "hi-IN", "sat-IN": "hi-IN",
+    "ur-IN": "hi-IN", "ks-IN": "hi-IN", "sd-IN": "hi-IN", "mni-IN": "en-IN"
+}
+
+
+def tts_route(code, sarvam_supported=True):
     """Best server voice for a language: 'sarvam', 'espeak', or None."""
-    if SARVAM_KEY and sarvam_supported:
+    if SARVAM_KEY:
         return "sarvam"
     if _piper_model(code):
         return "piper"
@@ -135,7 +161,8 @@ def tts(text, code, sarvam_supported=True):
     route = tts_route(code, sarvam_supported)
     if route == "sarvam":
         try:
-            body = json.dumps({"text": text[:2400], "language_code": code, "model": TTS_MODEL,
+            target_code = code if code in SARVAM_DIRECT_LANGS else SARVAM_FALLBACK_LANGS.get(code, "hi-IN")
+            body = json.dumps({"text": text[:2400], "language_code": target_code, "model": TTS_MODEL,
                                "speaker": TTS_SPEAKER, "pace": TTS_PACE, "temperature": 0.45,
                                "enable_preprocessing": True}).encode()
             audio = "".join(_post("/text-to-speech", body, {"Content-Type": "application/json"}).get("audios") or [])

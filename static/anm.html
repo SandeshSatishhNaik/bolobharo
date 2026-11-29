@@ -13,6 +13,8 @@
     <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>BoloBharo <span class="tag">ANM supervisor</span></div>
     <span class="live">LIVE</span>
     <label class="toggle"><input id="alertsOnly" type="checkbox"> Alerts only</label>
+    <a href="/api/v1/fhir/Bundle" class="btn-export-csv" target="_blank" title="Official ABDM HL7 FHIR R4 JSON Server">🔗 FHIR R4 Server</a>
+    <a href="/api/v1/exports/visits.csv" class="btn-export-csv" download="bolobharo_visits.csv">📥 Export CSV</a>
     <button id="reset" class="ghost small" type="button">Reset demo data</button>
     <a class="link" href="/">ASHA app →</a>
   </header>
@@ -25,12 +27,67 @@
   </section>
 
   <main class="board">
-    <table>
-      <thead><tr><th>Saved</th><th>ASHA</th><th>Language</th><th>Mother</th><th>Day</th><th>Weight</th><th>Status</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Saved</th><th>ASHA</th><th>Language</th><th>Mother</th><th>Day</th><th>Weight</th><th>Status</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
     <aside id="detail" class="detail"></aside>
   </main>
+
+  <section class="referral-box">
+    <div class="referral-head">
+      <h2>⚠️ Clinical Referrals & Follow-up Tasks</h2>
+      <span id="refCount" class="badge red">0 pending</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Created</th>
+          <th>Beneficiary</th>
+          <th>Locality</th>
+          <th>Danger Sign</th>
+          <th>Level</th>
+          <th>ASHA</th>
+          <th>Status</th>
+          <th>Triage Action</th>
+        </tr>
+      </thead>
+      <tbody id="refRows"></tbody>
+    </table>
+  </section>
+
+  <!-- ANM Reminders & Due Lists Section -->
+  <section class="referral-box" style="margin-top:24px;">
+    <div class="referral-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <h2>📅 ANM Reminders & Universal Due Lists</h2>
+        <span id="dueTotalCount" class="badge" style="background:#e0e7ff; color:#3730a3;">0 due</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="chip active due-filter-btn" data-cat="">All</button>
+        <button type="button" class="chip due-filter-btn" data-cat="immunization">💉 UIP Vaccines</button>
+        <button type="button" class="chip due-filter-btn" data-cat="hbnc_visit">🏡 HBNC Visits</button>
+        <button type="button" class="chip due-filter-btn" data-cat="high_risk">⚠️ High-Risk LBW</button>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Beneficiary</th>
+          <th>Mother / Guardian</th>
+          <th>Locality</th>
+          <th>Scheduled Care / Due Item</th>
+          <th>Timeline</th>
+          <th>Assigned ASHA</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="dueRows"></tbody>
+    </table>
+  </section>
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="anm.js"></script>
 </body>

@@ -19,10 +19,18 @@ from collections import Counter
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+ROOT = os.path.dirname(os.path.abspath(__file__))
+_env_file = os.path.join(ROOT, ".env")
+if os.path.exists(_env_file):
+    with open(_env_file, encoding="utf-8") as _f:
+        for _line in _f:
+            _line = _line.strip()
+            if _line and not _line.startswith("#") and "=" in _line:
+                _k, _v = _line.split("=", 1)
+                os.environ.setdefault(_k.strip(), _v.strip())
+
 import services
 from engine import Engine, Session
-
-ROOT = os.path.dirname(os.path.abspath(__file__))
 FORM = os.environ.get("BOLOBHARO_FORM", "hbnc")
 DATA = os.path.join(ROOT, "data", "records.json")
 CAN = services.available()

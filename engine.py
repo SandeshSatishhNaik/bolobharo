@@ -352,8 +352,8 @@ class Engine:
     def _llm(self, text, awaiting):
         """Optional: ask Gemini to fill fields the parser missed. Never decides danger signs."""
         types = {"name": "string", "days": "integer", "weight": "integer grams", "temp": "number Celsius",
-                 "bpm": "integer", "bool": "true/false"}
-        keys = ", ".join(f"{f} ({types[s['type']]})" for f, s in self.fields.items())
+                 "bpm": "integer", "bool": "true/false", "count": "integer", "select": "string"}
+        keys = ", ".join(f"{f} ({types.get(s.get('type'), 'string')})" for f, s in self.fields.items())
         hint = f" The worker is answering a question about '{awaiting}'." if awaiting else ""
         prompt = (f"An ASHA health worker in India spoke this home-visit note, in any Indian language or a "
                   f"mix with English.{hint} Return one JSON object with exactly these keys: {keys}. "

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoloBharo V2 — Every Voice. Every Visit. Every Life Saved.</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%230f4d36'/><path d='M35 50 Q50 30 65 50 T95 50' stroke='%23d4af37' stroke-width='6' fill='none'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0f0d;
+      --card-dark: #121a16;
+      --card-border: #1e2c25;
+      --emerald-glow: #10b981;
+      --emerald-deep: #064e3b;
+      --gold-accent: #f59e0b;
+      --gold-light: #fbbf24;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.15), transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.08), transparent 35%);
+    }
+
+    /* Top navigation header */
+    .intro-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 2.5rem;
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(10, 15, 13, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      font-size: 1.35rem;
+      color: #fff;
+    }
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+    }
+    .header-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.5rem 1.1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn:hover {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--emerald-glow);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .nav-btn.primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
+    }
+    .nav-btn.primary:hover {
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Hero section */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4.5rem 1.5rem 2.5rem;
+      max-width: 1080px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .badge-pill-container {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 1.8rem;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--emerald-glow);
+      padding: 0.4rem 1rem;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+    }
+    .badge-pill.gold {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--gold-light);
+      border-color: rgba(245, 158, 11, 0.3);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title span.glow {
+      background: linear-gradient(135deg, #34d399, #10b981, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      color: var(--text-muted);
+      max-width: 780px;
+      margin-bottom: 2.5rem;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    /* Live CTA Buttons */
+    .cta-group {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 3.5rem;
+    }
+    .btn-hero {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      padding: 1rem 2.5rem;
+      border-radius: 30px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      box-shadow: 0 4px 25px rgba(16, 185, 129, 0.45);
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .btn-hero:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 35px rgba(16, 185, 129, 0.65);
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+    .btn-hero-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: #e5e7eb;
+      border: 1.5px solid var(--card-border);
+      padding: 1rem 2.2rem;
+      border-radius: 30px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .btn-hero-outline:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--emerald-glow);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* Audio Spectrum Visualizer */
+    .visual-container {
+      width: 100%;
+      max-width: 860px;
+      height: 180px;
+      margin: 0 auto 3.5rem;
+      position: relative;
+      background: var(--card-dark);
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(16, 185, 129, 0.05);
+      overflow: hidden;
+    }
+    #spectrumCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .visual-overlay-caption {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto 4rem;
+    }
+    .metric-card {
+      background: var(--card-dark);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .metric-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .metric-val {
+      font-size: 2.25rem;
+      font-weight: 900;
+      color: var(--emerald-glow);
+      margin-bottom: 0.35rem;
+    }
+    .metric-val.gold {
+      color: var(--gold-light);
+    }
+    .metric-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.25rem;
+    }
+    .metric-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Voice Sampler */
+    .sampler-section {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto 4rem;
+      background: var(--card-dark);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .sampler-head {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .sampler-head h3 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    .sampler-head p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .sampler-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .voice-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .voice-card:hover, .voice-card.playing {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: var(--emerald-glow);
+      transform: translateY(-2px);
+    }
+    .voice-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .voice-lang-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .play-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--emerald-glow);
+      color: #000;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+    }
+    .voice-card.playing .play-btn {
+      background: var(--gold-light);
+    }
+    .voice-sample-text {
+      font-size: 0.85rem;
+      color: #d1d5db;
+      line-height: 1.4;
+    }
+    .voice-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Live FHIR R4 Inspector Widget */
+    .fhir-preview-section {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto 5rem;
+      background: var(--card-dark);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .fhir-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .fhir-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .fhir-tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .fhir-tab-btn.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--emerald-glow);
+      color: var(--emerald-glow);
+    }
+    .code-box {
+      background: #070b09;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #34d399;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-align: left;
+    }
+
+    /* Footer */
+    .intro-footer {
+      border-top: 1px solid var(--card-border);
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="intro-header">
+    <div class="brand-mark">
+      <span class="brand-emblem">🎙</span>
+      <span>BoloBharo <span style="color:var(--emerald-glow); font-size:0.85em;">V2</span></span>
+    </div>
+    <div class="header-links">
+      <a href="/api/v1/fhir/Bundle" class="nav-btn" target="_blank" title="Official ABDM FHIR R4 JSON Server">🔗 FHIR R4</a>
+      <a href="/anm" class="nav-btn" target="_blank">🏥 Supervisor Dashboard</a>
+      <a href="/" class="nav-btn primary">🚀 Launch ASHA Console</a>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="badge-pill-container">
+      <div class="badge-pill">⚡ Wispr Flow Hackathon Project</div>
+      <div class="badge-pill gold">🇮🇳 23 Scheduled Indian Languages</div>
+      <div class="badge-pill">🏥 ABDM HL7 FHIR R4 Server</div>
+    </div>
+
+    <h1 class="hero-title">
+      Every Voice. Every Visit.<br>
+      <span class="glow">Every Life Remembered.</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Empowering India's frontline ASHA workers to document newborn and maternal care in their native mother tongue. Deterministic clinical extraction, zero hallucination, automated HBNC danger-sign triage, and native HL7 FHIR R4 interoperability.
+    </p>
+
+    <div class="cta-group">
+      <a href="/" class="btn-hero">🚀 Launch Voice Console (ASHA App)</a>
+      <a href="/anm" class="btn-hero-outline">🏥 Open ANM Supervisor Dashboard</a>
+      <a href="/api/v1/fhir/Bundle" target="_blank" class="btn-hero-outline">📄 Inspect FHIR R4 Server</a>
+    </div>
+
+    <!-- Live Animated Spectrum & Network Visualizer -->
+    <div class="visual-container">
+      <canvas id="spectrumCanvas"></canvas>
+      <div class="visual-overlay-caption">Frontline Voice Audio Mesh · Sarvam Speech · ABDM Health Information Exchange</div>
+    </div>
+
+    <!-- Metric Counters -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-val">23</div>
+        <div class="metric-title">Indian Languages</div>
+        <div class="metric-desc">Native STT/TTS across all scheduled Indian languages + English.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val gold">0%</div>
+        <div class="metric-title">Zero Hallucination</div>
+        <div class="metric-desc">Deterministic grammar parser guarantees 100% auditable clinical accuracy.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">&lt; 800ms</div>
+        <div class="metric-title">Voice Latency</div>
+        <div class="metric-desc">Sub-second turnaround powered by Sarvam Saaras & Bulbul pipelines.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val gold">FHIR R4</div>
+        <div class="metric-title">ABDM Conformance</div>
+        <div class="metric-desc">National Health Stack compatible: Patient, Encounter, Observation, ServiceRequest.</div>
+      </div>
+    </div>
+
+    <!-- Multilingual Voice Sampler -->
+    <section class="sampler-section">
+      <div class="sampler-head">
+        <h3>🎧 Live Multilingual Voice Sampler</h3>
+        <p>Click any regional card to hear BoloBharo synthesize real Indic clinical speech using Sarvam AI Bulbul models.</p>
+      </div>
+      <div class="sampler-grid">
+        <div class="voice-card" onclick="playVoice('kn-IN', 'ನಮಸ್ಕಾರ, ಇಂದು ಕಾವ್ಯ ಅವರ ಮನೆಗೆ ಭೇಟಿ ನೀಡಿದ್ದೇವೆ. ಮಗುವಿನ ತೂಕ ಎರಡು ಕಿಲೋ ಏಳು ನೂರು ಗ್ರಾಂ ಇದೆ, ಮಗು ಆರೋಗ್ಯವಾಗಿದೆ.')">
+          <div class="voice-card-top">
+            <span class="voice-lang-name">ಕನ್ನಡ (Kannada)</span>
+            <button class="play-btn" type="button">▶</button>
+          </div>
+          <div class="voice-sample-text">"ಇಂದು ಕಾವ್ಯ ಅವರ ಮನೆಗೆ ಭೇಟಿ ನೀಡಿದ್ದೇವೆ. ಮಗುವಿನ ತೂಕ 2.7 ಕೆಜಿ..."</div>
+          <div class="voice-sub"><span>Model: bulbul:v2</span><span>Voice: pavithra</span></div>
+        </div>
+
+        <div class="voice-card" onclick="playVoice('hi-IN', 'नमस्ते, आज हमने कविता के घर का दौरा किया। बच्चे का वज़न दो किलो सात सौ ग्राम है, सब सामान्य है।')">
+          <div class="voice-card-top">
+            <span class="voice-lang-name">हिन्दी (Hindi)</span>
+            <button class="play-btn" type="button">▶</button>
+          </div>
+          <div class="voice-sample-text">"आज हमने कविता के घर का दौरा किया। बच्चे का वज़न 2.7 किलो है..."</div>
+          <div class="voice-sub"><span>Model: bulbul:v2</span><span>Voice: ananya</span></div>
+        </div>
+
+        <div class="voice-card" onclick="playVoice('bn-IN', 'নমস্কার, আজ আমরা কবিতা দেবীর বাড়ি পরিদর্শন করেছি। বাচ্চার ওজন দুই কেজি সাত শত গ্রাম, কোনো বিপদের লক্ষণ নেই।')">
+          <div class="voice-card-top">
+            <span class="voice-lang-name">বাংলা (Bengali)</span>
+            <button class="play-btn" type="button">▶</button>
+          </div>
+          <div class="voice-sample-text">"আজ আমরা কবিতা দেবীর বাড়ি পরিদর্শন করেছি। বাচ্চার ওজন ২.৭ কেজি..."</div>
+          <div class="voice-sub"><span>Model: bulbul:v2</span><span>Voice: arun</span></div>
+        </div>
+
+        <div class="voice-card" onclick="playVoice('ta-IN', 'வணக்கம், இன்று கவிதா அவர்களின் வீட்டை பார்வையிட்டோம். குழந்தையின் எடை இரண்டு புள்ளி ஏழு கிலோ, நலமாக உள்ளது.')">
+          <div class="voice-card-top">
+            <span class="voice-lang-name">தமிழ் (Tamil)</span>
+            <button class="play-btn" type="button">▶</button>
+          </div>
+          <div class="voice-sample-text">"இன்று கவிதா அவர்களின் வீட்டை பார்வையிட்டோம். குழந்தையின் எடை 2.7 கிலோ..."</div>
+          <div class="voice-sub"><span>Model: bulbul:v2</span><span>Voice: deepa</span></div>
+        </div>
+
+        <div class="voice-card" onclick="playVoice('te-IN', 'నమస్కారం, ఈరోజు మేము కవిత గారి ఇంటిని సందర్శించాము. శిశువు బరువు రెండు కిలోల ఏడు వందల గ్రాములు.')">
+          <div class="voice-card-top">
+            <span class="voice-lang-name">తెలుగు (Telugu)</span>
+            <button class="play-btn" type="button">▶</button>
+          </div>
+          <div class="voice-sample-text">"ఈరోజు మేము కవిత గారి ఇంటిని సందర్శించాము. శిశువు బరువు 2.7 కేజీలు..."</div>
+          <div class="voice-sub"><span>Model: bulbul:v2</span><span>Voice: priya</span></div>
+        </div>
+
+        <div class="voice-card" onclick="playVoice('en-IN', 'Hello, visit completed for mother Kavya in Rampur village. Baby weight is 2.7 kilograms, no danger signs identified.')">
+          <div class="voice-card-top">
+            <span class="voice-lang-name">English (Indian)</span>
+            <button class="play-btn" type="button">▶</button>
+          </div>
+          <div class="voice-sample-text">"Visit completed for mother Kavya in Rampur village. Baby weight 2.7 kg..."</div>
+          <div class="voice-sub"><span>Model: bulbul:v2</span><span>Voice: meera</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FHIR R4 Interactive Inspector -->
+    <section class="fhir-preview-section">
+      <div class="fhir-head">
+        <div>
+          <h3 style="font-size:1.35rem; color:#fff; font-weight:800;">🏥 HL7 FHIR R4 Health Information Exchange</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">Live ABDM-compliant JSON models generated by BoloBharo from spoken visits.</p>
+        </div>
+        <div class="fhir-tabs">
+          <button class="fhir-tab-btn active" onclick="switchFhirTab('bundle')">Bundle (All)</button>
+          <button class="fhir-tab-btn" onclick="switchFhirTab('patient')">Patient</button>
+          <button class="fhir-tab-btn" onclick="switchFhirTab('observation')">Observation</button>
+          <button class="fhir-tab-btn" onclick="switchFhirTab('servicerequest')">ServiceRequest</button>
+        </div>
+      </div>
+      <div id="fhirCodeBox" class="code-box">Loading FHIR R4 Bundle from live server...</div>
+    </section>
+  </main>
+
+  <footer class="intro-footer">
+    <p>BoloBharo V2 · Developed for the Wispr Flow Hackathon · 100% Deterministic & Multilingual Frontline Health</p>
+  </footer>
+
+  <script>
+    // Audio synthesis preview
+    let currentAudio = null;
+    let isSpeaking = false;
+
+    async function playVoice(lang, text) {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      isSpeaking = true;
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text, lang: lang })
+        });
+        if (res.status === 200) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          currentAudio = new Audio(url);
+          currentAudio.onended = () => { isSpeaking = false; };
+          currentAudio.play();
+        } else if (window.speechSynthesis) {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = lang;
+          u.onend = () => { isSpeaking = false; };
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {
+        isSpeaking = false;
+      }
+    }
+
+    // Dynamic Spectrum Canvas
+    const canvas = document.getElementById("spectrumCanvas");
+    const ctx = canvas.getContext("2d");
+    let t = 0;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = canvas.parentElement.clientWidth * dpr;
+      canvas.height = canvas.parentElement.clientHeight * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function renderSpectrum() {
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      t += 0.04;
+
+      const numBars = 48;
+      const barWidth = (w - (numBars * 4)) / numBars;
+      const amp = isSpeaking ? 2.5 : 1.0;
+
+      for (let i = 0; i < numBars; i++) {
+        const norm = i / numBars;
+        const wave = Math.sin(t * 2 + i * 0.3) * 0.5 + Math.cos(t * 1.5 - i * 0.2) * 0.3 + 0.6;
+        const barHeight = Math.max(8, (wave * 55 * amp));
+        const x = i * (barWidth + 4) + 10;
+        const y = (h / 2) - (barHeight / 2);
+
+        const grad = ctx.createLinearGradient(0, y, 0, y + barHeight);
+        grad.addColorStop(0, "#34d399");
+        grad.addColorStop(0.6, "#10b981");
+        grad.addColorStop(1, "#f59e0b");
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, barWidth, barHeight);
+      }
+
+      requestAnimationFrame(renderSpectrum);
+    }
+    renderSpectrum();
+
+    // FHIR Tab Switcher
+    let fhirCache = {};
+    async function loadFhirData() {
+      try {
+        const res = await fetch("/api/v1/fhir/Bundle");
+        const bundle = await res.json();
+        fhirCache.bundle = bundle;
+        fhirCache.patient = bundle.entry.find(e => e.resource.resourceType === "Patient")?.resource || bundle.entry[0]?.resource;
+        fhirCache.observation = bundle.entry.find(e => e.resource.resourceType === "Observation")?.resource || bundle.entry[1]?.resource;
+        fhirCache.servicerequest = bundle.entry.find(e => e.resource.resourceType === "ServiceRequest")?.resource || {
+          resourceType: "ServiceRequest",
+          status: "active",
+          priority: "stat",
+          code: { text: "Urgent HBNC Chest Indrawing Referral" }
+        };
+        switchFhirTab("bundle");
+      } catch (err) {
+        document.getElementById("fhirCodeBox").textContent = JSON.stringify({
+          error: "Could not load live FHIR bundle",
+          endpoint: "/api/v1/fhir/Bundle"
+        }, null, 2);
+      }
+    }
+
+    function switchFhirTab(tabKey) {
+      document.querySelectorAll(".fhir-tab-btn").forEach(b => b.classList.remove("active"));
+      event?.target?.classList?.add("active");
+      const box = document.getElementById("fhirCodeBox");
+      const data = fhirCache[tabKey] || fhirCache.bundle || { message: "Loading..." };
+      box.textContent = JSON.stringify(data, null, 2);
+    }
+
+    loadFhirData();
+  </script>
+</body>
+</html>

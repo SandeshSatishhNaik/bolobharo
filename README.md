@@ -1,7 +1,6 @@
 # BoloBharo (बोलो, भरो): speak it, fill it
 
 A hands-free, voice-first assistant for India's ASHA health workers, in all 22 scheduled languages plus English. After a newborn home visit (HBNC), the ASHA simply tells BoloBharo about the visit in her own language and words. BoloBharo:
-
 1. understands her free narrative and fills every register the visit touches (HBNC home visit form for baby and mother, postnatal care register, immunisation due list),
 2. asks open, grouped follow-ups only for what is missing ("बच्चे की दूध पीना और बुखार के बारे में बताइए"), never a yes/no per field,
 3. runs the official danger-sign sweep in one question (the HBNC sepsis signs, which caregivers often miss) and a mother's postnatal check; "sab theek hai" answers a whole group,
@@ -9,19 +8,15 @@ A hands-free, voice-first assistant for India's ASHA health workers, in all 22 s
 5. reads back only the numbers and what is abnormal, in her language, and saves only after she says yes; spoken corrections and "पिछला हटाओ" (undo) work anytime,
 6. tells mother and baby apart ("माँ को बुखार" vs "बच्चे को बुखार"),
 7. applies fixed HBNC rules with three levels (refer now / refer / advise), e.g. any sepsis sign or weight under 1.8 kg means refer now, and alerts the live ANM dashboard.
-
 Clinical sources: HBNC Operational Guidelines 2014, MCP card 2018 (see `forms/hbnc.json`). Conversation design follows lessons from ASHABot (CHI 2025) and FormBharo (2026): narrative first, grouped questions, female peer voice at 0.9× speed, tap answers as a fallback.
-
 The ASHA never types. Every entry is confirmed by her own "yes".
-
 Built for the Scaler × Wispr Flow "India Runs on Voice" hackathon (Healthcare access theme).
 
-## Run it
 
+## Run it
 ```bash
 docker compose up --build
 ```
-
 - ASHA voice app: http://localhost:8000
 - ANM supervisor dashboard: http://localhost:8000/anm
 
@@ -30,7 +25,6 @@ No API keys or `.env` file are needed. Open it in Chrome or Edge, allow the micr
 Without Docker: `python server.py` (Python 3.10+, standard library only).
 
 ## Languages
-
 | What | No keys | With `SARVAM_API_KEY` |
 |---|---|---|
 | Built-in prompt packs (spoken questions, read-back, alerts) | Hindi, English, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi | same 12 |
@@ -66,7 +60,6 @@ speech -> transcript -> engine.extract()  -> missing? ask by voice
 - `services.py`: optional Sarvam speech-to-text, text-to-speech and translation, Gemini fallback.
 - `server.py`: small standard-library HTTP server and JSON API.
 - `static/`: ASHA app and ANM dashboard (plain HTML, CSS and JavaScript).
-
 Run the engine check: `python test_engine.py` (also runs during the Docker build).
 
 ## Limits (honest)

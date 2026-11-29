@@ -10,21 +10,95 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <script>
+    if (!sessionStorage.getItem("bolobharo_intro_seen") && !location.search.includes("skip_intro")) {
+      sessionStorage.setItem("bolobharo_intro_seen", "1");
+      location.replace("/intro");
+    }
+  </script>
   <header class="top">
-    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>BoloBharo <span class="tag">बोलो, भरो</span></div>
-    <button id="langBtn" class="chip" type="button" aria-haspopup="dialog"><span aria-hidden="true">🌐</span> <b id="langName">हिन्दी</b></button>
-    <label class="asha-pick">ASHA
-      <select id="asha">
-        <option>Kamla · Rampur</option>
-        <option>Sarita · Lakhanpur</option>
-        <option>Selvi · Madurai</option>
-      </select>
-    </label>
-    <a class="link" href="/anm" target="_blank" rel="noopener">ANM<span class="long"> dashboard</span> →</a>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>BoloBharo</span>
+      <span class="tag">बोलो, भरो</span>
+    </div>
+
+    <nav class="nav-group" aria-label="Main Navigation">
+      <button id="navAssistant" class="nav-pill active" type="button">🎙 Assistant</button>
+      <button id="navBeneficiaries" class="nav-pill" type="button">👥 Beneficiaries</button>
+      <button id="navHouseholds" class="nav-pill" type="button">🏡 Households</button>
+      <button id="navVisits" class="nav-pill" type="button">📋 Visits</button>
+      <button id="formBuilderBtn" class="nav-pill" type="button">⚙️ Forms</button>
+      <a class="nav-pill" href="/api/v1/fhir/Bundle" target="_blank" title="Official ABDM HL7 FHIR R4 Server">🔗 FHIR R4</a>
+      <a class="nav-pill anm-pill" href="/anm" target="_blank" rel="noopener">🏥 Supervisor →</a>
+    </nav>
+
+    <div class="header-right">
+      <button id="langBtn" class="chip" type="button" aria-haspopup="dialog"><span aria-hidden="true">🌐</span> <b id="langName">हिन्दी</b></button>
+      <label class="asha-pick">ASHA
+        <select id="asha">
+          <option>Kamla · Rampur</option>
+          <option>Sarita · Lakhanpur</option>
+          <option>Selvi · Madurai</option>
+        </select>
+      </label>
+      <label class="asha-pick">Workflow
+        <select id="formSelect">
+          <option value="hbnc">HBNC Newborn</option>
+          <option value="pnc">Maternal PNC</option>
+          <option value="immunization">Immunization</option>
+          <option value="general_household">WASH / Household</option>
+        </select>
+      </label>
+      <button id="registryStatusBtn" class="chip-icon" type="button" title="Local Registry Status">🟢</button>
+      <button id="voiceHelpBtn" class="chip-icon" type="button" title="Voice Help & Instructions">❓</button>
+      <a class="chip-icon" href="/intro" style="text-decoration:none" title="Cinematic Intro Page">✨</a>
+    </div>
   </header>
 
   <main class="stage">
     <section class="phone" aria-label="Visit conversation">
+      <!-- Smart Resume Banner -->
+      <div id="smartResumeBanner" class="resume-banner" hidden>
+        <div class="resume-icon">⚡</div>
+        <div class="resume-text">
+          <strong id="resumeTitle">Unfinished visit found</strong>
+          <small id="resumeDetails"></small>
+        </div>
+        <div class="resume-actions">
+          <button id="resumeVisitBtn" class="primary small" type="button">Resume</button>
+          <button id="dismissResumeBtn" class="ghost small" type="button">✕</button>
+        </div>
+      </div>
+
+      <!-- Context Switch Prompt -->
+      <div id="contextSwitchPrompt" class="context-switch-card" hidden>
+        <div class="context-title">⚠️ Beneficiary Switch Detected</div>
+        <p id="contextSwitchText" class="context-p"></p>
+        <div class="context-actions">
+          <button id="confirmSwitchBtn" class="primary small" type="button">Switch Beneficiary</button>
+          <button id="cancelSwitchBtn" class="ghost small" type="button">Stay on Current</button>
+        </div>
+      </div>
+
+      <!-- V2 Beneficiary & Location Resolution Banner -->
+      <div id="beneficiaryBanner" class="ben-banner" hidden>
+        <div class="ben-avatar">👶</div>
+        <div class="ben-info">
+          <b id="benName">Aarav Sharma</b>
+          <small id="benDetails">HH-014 · Purana Gaon · Mother: Sunita</small>
+        </div>
+        <button id="graphBtn" class="ghost small" type="button" title="View Household Graph">🏡 Family</button>
+        <button id="clearBenBtn" class="ghost small" type="button" aria-label="Clear beneficiary">✕</button>
+      </div>
+
+      <!-- V2 Ambiguity Disambiguation Card -->
+      <div id="disambiguationCard" class="disambig-card" hidden>
+        <div class="disambig-title">🔍 Multiple Beneficiaries Found</div>
+        <p id="disambigPrompt" class="disambig-p"></p>
+        <div id="disambigCandidates" class="disambig-list"></div>
+      </div>
+
       <div class="phone-head">
         <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle id="ringFg" cx="18" cy="18" r="15" class="ring-fg"/></svg>
         <div class="head-text"><b id="formTitle">BoloBharo</b><small id="progressText">0 / 6</small></div>
@@ -64,14 +138,64 @@
       </div>
     </section>
 
-    <aside class="panel">
+    <aside class="panel" aria-label="Clinical Context and Register">
       <div class="panel-head">
-        <h2>Filling live</h2>
-        <span class="hint">Register fields from the voice note</span>
+        <div>
+          <h2>Clinical Register</h2>
+          <span class="hint" id="activeFormSubtitle">HBNC Newborn Care · Live Observation Audit</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="evidenceBtn" class="ghost small" type="button" title="View Evidence Timeline">📜 Audit</button>
+          <button id="exportCsvBtn" class="ghost small" type="button" title="Export CSV">📥 CSV</button>
+        </div>
       </div>
+
+      <!-- Active Beneficiary Profile Card -->
+      <div id="sideBenCard" class="side-ben-card">
+        <div class="side-ben-header">
+          <div class="side-ben-avatar">👶</div>
+          <div class="side-ben-meta">
+            <b id="sideBenName">Unlinked Beneficiary</b>
+            <span id="sideBenSub" class="tiny">Speak child name or open profile</span>
+          </div>
+        </div>
+        <div id="sideBenDetails" class="side-ben-details" hidden>
+          <div class="ben-pill">Mother: <b id="sideBenMother">-</b></div>
+          <div class="ben-pill">Locality: <b id="sideBenLocality">-</b></div>
+          <div class="ben-pill">Household: <b id="sideBenHh">-</b></div>
+          <div class="side-ben-btns">
+            <button id="sideFamilyBtn" type="button" class="ghost small">🏡 View Family</button>
+            <button id="sideHistoryBtn" type="button" class="ghost small">📋 Past Visits</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Question / Missing Fields Focus Box -->
+      <div id="askingFocusBox" class="asking-focus-box" hidden>
+        <span class="asking-label">Current Clinical Focus</span>
+        <p id="askingFocusText" class="asking-text"></p>
+      </div>
+
+      <!-- Observations checklist -->
       <ul id="fields" class="fields"></ul>
+
+      <!-- Danger sign alerts banner -->
+      <div id="dangerSignsBox" class="danger-signs-box" hidden>
+        <div class="danger-title">⚠️ Clinical Alerts Detected</div>
+        <div id="dangerList" class="danger-list"></div>
+      </div>
+
+      <!-- Notes for ANM -->
       <div id="notes" class="notes"></div>
+
+      <!-- Result / Registers -->
       <div id="result"></div>
+      
+      <!-- Explicit Visit Confirm Button -->
+      <div class="confirm-bar" style="margin-top:12px;">
+        <button id="manualConfirmBtn" class="primary small full-width" type="button">✓ Confirm & Commit Visit</button>
+      </div>
+
       <p id="note" class="note"></p>
     </aside>
   </main>
@@ -82,6 +206,122 @@
       <p class="tiny" id="langHelp"></p>
       <div id="langGrid" class="lang-grid"></div>
     </form>
+  </dialog>
+
+  <!-- V2 Dynamic Form Builder Modal -->
+  <dialog id="builderDialog" class="modal">
+    <div class="modal-head">
+      <h3>Dynamic Form Builder & Workflows</h3>
+      <button type="button" id="closeBuilderBtn" aria-label="Close">✕</button>
+    </div>
+    <p class="meta" style="margin-top:0">Configure or clone clinical assessment templates without editing Python source code.</p>
+    <div id="builderList" style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto; margin-bottom:14px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" id="createFormBtn" class="primary small">+ New Custom Form</button>
+    </div>
+  </dialog>
+
+  <!-- V2 Household & Child Growth Monitor Dialog -->
+  <dialog id="graphDialog" class="modal modal-lg">
+    <div class="modal-head">
+      <h3 id="graphModalTitle">Household & Child Growth Monitor</h3>
+      <button type="button" id="closeGraphBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="graph-tabs" style="display:flex; gap:8px; margin: 8px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px;">
+      <button type="button" id="tabGrowthChart" class="chip active">📈 Baby Growth Curve (WHO)</button>
+      <button type="button" id="tabFamilyTree" class="chip">🏡 Family Relational Graph</button>
+      <button type="button" id="tabHouseholdStats" class="chip">📊 Household Summary</button>
+    </div>
+    <div id="graphVisualArea" class="graph-container"></div>
+  </dialog>
+
+  <!-- V2 Evidence Timeline Dialog -->
+  <dialog id="evidenceDialog" class="modal">
+    <div class="modal-head">
+      <h3>Clinical Observation Evidence Timeline</h3>
+      <button type="button" id="closeEvidenceBtn" aria-label="Close">✕</button>
+    </div>
+    <p class="meta" style="margin-top:0">Traceable clinical origin, raw narrative citations, and confirmation states.</p>
+    <div id="evidenceList" class="timeline-list"></div>
+  </dialog>
+
+  <!-- V2 Local Registry Status Dialog -->
+  <dialog id="registryDialog" class="modal">
+    <div class="modal-head">
+      <h3>Local Offline Registry Intelligence</h3>
+      <button type="button" id="closeRegistryBtn" aria-label="Close">✕</button>
+    </div>
+    <p class="meta" style="margin-top:0">Device-local storage status and synchronization metrics.</p>
+    <div id="registryMetrics" style="display:flex; flex-direction:column; gap:8px; font-size:13px;"></div>
+  </dialog>
+
+  <!-- V2 Voice Help Dialog -->
+  <dialog id="helpDialog" class="modal">
+    <div class="modal-head">
+      <h3>Voice Help & Control Guide</h3>
+      <button type="button" id="closeHelpBtn" aria-label="Close">✕</button>
+    </div>
+    <p class="meta" style="margin-top:0">Natural spoken phrases for hands-free navigation and clinical documentation.</p>
+    <div class="help-grid">
+      <div class="help-card">
+        <h4>Finding Beneficiaries</h4>
+        <p>• "आरव के घर जाना है" or "I need to visit baby Aarav"<br>• "कविता को ढूँढो" or "Find Kavya in Lakshmipura"</p>
+      </div>
+      <div class="help-card">
+        <h4>Spoken Corrections & Undo</h4>
+        <p>• "नहीं, वज़न 2 किलो 600 ग्राम" (Speaks updated value directly)<br>• "पिछला हटाओ" or "Undo that" (Rolls back last change)</p>
+      </div>
+      <div class="help-card">
+        <h4>Voice Navigation</h4>
+        <p>• "परिवार दिखाओ" or "Show household"<br>• "एएनएम डैशबोर्ड" or "Open supervisor"<br>• "पेंडिंग फॉलो-अप" or "Show referrals"</p>
+      </div>
+      <div class="help-card">
+        <h4>Voice Controls</h4>
+        <p>• "सुनना बंद करो" (Pause) / "सुनो" (Resume)<br>• "फिर से बोलो" (Repeat last spoken answer)<br>• "आवाज़ बंद" (Mute) / "आवाज़ चालू" (Unmute)</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- V2 Beneficiaries Explorer Dialog -->
+  <dialog id="beneficiariesDialog" class="modal">
+    <div class="modal-head">
+      <h3>Registered Beneficiaries</h3>
+      <button type="button" id="closeBensBtn" aria-label="Close">✕</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <input id="benSearchInput" type="text" placeholder="Search by name, mother, or locality..." style="flex:1; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg);">
+    </div>
+    <div id="bensList" class="timeline-list" style="max-height:360px;"></div>
+  </dialog>
+
+  <!-- V2 Households Explorer Dialog -->
+  <dialog id="householdsDialog" class="modal">
+    <div class="modal-head">
+      <h3>Community Households</h3>
+      <button type="button" id="closeHhsBtn" aria-label="Close">✕</button>
+    </div>
+    <p class="meta" style="margin-top:0">Local households mapped in the village registry.</p>
+    <div id="hhsList" class="timeline-list" style="max-height:360px;"></div>
+  </dialog>
+
+  <!-- V2 Visit History Dialog -->
+  <dialog id="historyDialog" class="modal">
+    <div class="modal-head">
+      <h3 id="historyModalTitle">Visit History & Documentation</h3>
+      <button type="button" id="closeHistoryBtn" aria-label="Close">✕</button>
+    </div>
+    <p class="meta" style="margin-top:0">Past clinical documentation visits and longitudinal observations.</p>
+    <div id="historyList" class="timeline-list" style="max-height:360px;"></div>
+  </dialog>
+
+  <!-- V2 Referrals / Follow-ups Dialog -->
+  <dialog id="referralsDialog" class="modal">
+    <div class="modal-head">
+      <h3>Pending Danger Sign Referrals</h3>
+      <button type="button" id="closeReferralsBtn" aria-label="Close">✕</button>
+    </div>
+    <p class="meta" style="margin-top:0">Active clinical referrals flagged for ANM supervisor verification.</p>
+    <div id="referralsModalList" class="timeline-list" style="max-height:360px;"></div>
   </dialog>
 
   <div id="toast" class="toast" role="status" hidden></div>
