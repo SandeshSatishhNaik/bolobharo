@@ -18,8 +18,10 @@ const S = {
 const L = () => S.langs.find((l) => l.code === S.lang) || S.langs[0];
 const ui = (k, vars = {}) => (L()?.ui?.[k] || k).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? "");
 
+const apiUrl = (path) => (window.BOLOBHARO_API_URL || "") + path;
+
 async function api(path, body) {
-  const res = await fetch(path, body ? {
+  const res = await fetch(apiUrl(path), body ? {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   } : undefined);
   return res.json();
@@ -330,7 +332,7 @@ function speakBrowser(text, voice) {
 async function speakServer(text, code) {
   let res;
   try {
-    res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: code }) });
+    res = await fetch(apiUrl("/api/tts"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: code }) });
   } catch { return false; }
   if (res.status !== 200) return false;
   const url = URL.createObjectURL(await res.blob());
@@ -531,7 +533,7 @@ async function listenServer() {
     try {
       const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
       const targetLang = S.lang || "unknown";
-      const res = await fetch(`/api/stt?lang=${encodeURIComponent(targetLang)}`, {
+      const res = await fetch(apiUrl(`/api/stt?lang=${encodeURIComponent(targetLang)}`), {
         method: "POST",
         headers: { "Content-Type": blob.type },
         body: blob
@@ -588,7 +590,7 @@ async function prefetchAck(text, code) {
   const l = S.langs.find((x) => x.code === code);
   if (!text || !l?.server_tts || (l.server_tts !== "sarvam" && goodVoice(voiceFor(code)))) return;
   try {
-    const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: code }) });
+    const res = await fetch(apiUrl("/api/tts"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: code }) });
     if (res.status === 200) S.ackUrl = URL.createObjectURL(await res.blob());
   } catch { /* optional */ }
 }
@@ -744,7 +746,7 @@ function renderDisambiguation(res) {
 
 async function loadFormBuilder() {
   try {
-    const forms = await (await fetch("/api/v1/forms")).json();
+    const forms = await (await fetch(apiUrl("/api/v1/forms"))).json();
     const list = $("#builderList");
     if (!list) return;
     list.innerHTML = "";
@@ -759,10 +761,10 @@ async function loadFormBuilder() {
         const title = prompt("New Form Title:", `${f.title} (Copy)`);
         if (!title) return;
         const newId = `${f.id}_copy_${Date.now().toString(36)}`;
-        const formObj = await (await fetch(`/api/v1/forms/${f.id}`)).json();
+        const formObj = await (await fetch(apiUrl(`/api/v1/forms/${f.id}`))).json();
         formObj.id = newId;
         formObj.title = title;
-        await fetch("/api/v1/forms", {
+        await fetch(apiUrl("/api/v1/forms"), {
           method: "POST",
           headers: {"Content-Type": "application/json"},
           body: JSON.stringify(formObj)
@@ -1135,7 +1137,7 @@ async function init() {
       const title = prompt("Enter Custom Form Title:", "General Health Assessment");
       if (!title) return;
       const formId = `form_${Date.now().toString(36)}`;
-      await fetch("/api/v1/forms", {
+      await fetch(apiUrl("/api/v1/forms"), {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({

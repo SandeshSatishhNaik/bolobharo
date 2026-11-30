@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: bolobharo-backend
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bolobharo-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: BOLOBHARO_FORM
+        value: hbnc
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+databases:
+  - name: bolobharo-db
+    plan: free
+    region: singapore
+    databaseName: bolobharo
+    user: bolobharo

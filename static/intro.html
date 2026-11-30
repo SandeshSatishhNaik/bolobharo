@@ -602,9 +602,10 @@
         currentAudio.pause();
         currentAudio = null;
       }
+      const apiUrl = (path) => (window.BOLOBHARO_API_URL || "") + path;
       isSpeaking = true;
       try {
-        const res = await fetch("/api/tts", {
+        const res = await fetch(apiUrl("/api/tts"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: text, lang: lang })
@@ -674,7 +675,8 @@
     let fhirCache = {};
     async function loadFhirData() {
       try {
-        const res = await fetch("/api/v1/fhir/Bundle");
+        const apiUrl = (path) => (window.BOLOBHARO_API_URL || "") + path;
+        const res = await fetch(apiUrl("/api/v1/fhir/Bundle"));
         const bundle = await res.json();
         fhirCache.bundle = bundle;
         fhirCache.patient = bundle.entry.find(e => e.resource.resourceType === "Patient")?.resource || bundle.entry[0]?.resource;

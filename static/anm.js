@@ -1,5 +1,6 @@
 // BoloBharo ANM dashboard: live list of saved visits with danger-sign alerts, in any language.
 const $ = (id) => document.getElementById(id);
+const apiUrl = (path) => (window.BOLOBHARO_API_URL || "") + path;
 let records = [], selected = null, seen = null;
 let currentDueCategory = "";
 
@@ -163,7 +164,7 @@ function renderDetail() {
 async function refresh() {
   let d;
   try {
-    const res = await fetch("/api/records");
+    const res = await fetch(apiUrl("/api/records"));
     d = await res.json();
   } catch (err) {
     return;
@@ -204,7 +205,7 @@ async function refresh() {
 
 async function fetchReferrals() {
   try {
-    const res = await fetch("/api/v1/referrals");
+    const res = await fetch(apiUrl("/api/v1/referrals"));
     const refs = await res.json();
     const tbody = $("refRows");
     if (!tbody) return;
@@ -233,7 +234,7 @@ async function fetchReferrals() {
       if (r.status === "pending_acknowledgement") {
         const btn = el("button", "Acknowledge", "btn-ack");
         btn.onclick = async () => {
-          await fetch(`/api/v1/referrals/${r.id}`, {
+          await fetch(apiUrl(`/api/v1/referrals/${r.id}`), {
             method: "PATCH",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({status: "acknowledged", actor_name: "ANM Sunita"})
@@ -245,7 +246,7 @@ async function fetchReferrals() {
         const btn = el("button", "Complete", "btn-ack");
         btn.style.background = "#2b6cb0";
         btn.onclick = async () => {
-          await fetch(`/api/v1/referrals/${r.id}`, {
+          await fetch(apiUrl(`/api/v1/referrals/${r.id}`), {
             method: "PATCH",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({status: "completed", actor_name: "ANM Sunita", notes: "Home visit completed, referred to CHC."})
@@ -267,7 +268,7 @@ const dispatchedReminders = new Set(JSON.parse(sessionStorage.getItem("dispatche
 async function fetchReminders() {
   try {
     const url = currentDueCategory ? `/api/v1/reminders/due-list?category=${currentDueCategory}` : "/api/v1/reminders/due-list";
-    const res = await fetch(url);
+    const res = await fetch(apiUrl(url));
     const data = await res.json();
     const tbody = $("dueRows");
     if (!tbody) return;
@@ -311,7 +312,7 @@ async function fetchReminders() {
           alertBtn.textContent = "Sending...";
           beep();
           try {
-            const resp = await fetch(`/api/v1/reminders/${rem.id}/alert-asha`, { method: "POST" });
+            const resp = await fetch(apiUrl(`/api/v1/reminders/${rem.id}/alert-asha`), { method: "POST" });
             const resJson = await resp.json();
             dispatchedReminders.add(rem.id);
             try { sessionStorage.setItem("dispatchedReminders", JSON.stringify([...dispatchedReminders])); } catch {}
@@ -368,7 +369,7 @@ document.addEventListener("DOMContentLoaded", () => {
 $("alertsOnly").onchange = () => renderRows();
 $("reset").onclick = async () => {
   if (!confirm("Delete all demo visits?")) return;
-  await fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  await fetch(apiUrl("/api/reset"), { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
   selected = null; seen = null; refresh();
 };
 

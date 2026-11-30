@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoloBharo V2 — Master Presentation Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    header.deck-bar {
+      height: 60px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: white;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .nav-btn.primary {
+      background: #0284c7;
+      color: white;
+      border-color: #38bdf8;
+    }
+    .nav-btn.primary:hover {
+      background: #0369a1;
+    }
+    .main-viewport {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at center, #131d31 0%, #080c14 100%);
+      padding: 16px;
+    }
+    .slide-frame {
+      width: 100%;
+      height: 100%;
+      max-width: calc((100vh - 140px) * 16 / 9);
+      max-height: calc(100vh - 140px);
+      aspect-ratio: 16 / 9;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      background: #000;
+    }
+    .slide-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: opacity 0.25s ease-in-out;
+    }
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: white;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 50;
+      transition: all 0.2s ease;
+      opacity: 0.6;
+    }
+    .nav-arrow:hover {
+      opacity: 1;
+      background: rgba(2, 132, 199, 0.8);
+      border-color: #38bdf8;
+      transform: translateY(-50%) scale(1.1);
+    }
+    .nav-arrow.prev { left: 24px; }
+    .nav-arrow.next { right: 24px; }
+    
+    footer.bottom-bar {
+      height: 64px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+    }
+    .counter-badge {
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .counter-badge span.current {
+      color: #38bdf8;
+      font-size: 18px;
+    }
+    .thumb-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      max-width: 60%;
+      padding: 4px;
+    }
+    .thumb-strip::-webkit-scrollbar {
+      height: 4px;
+    }
+    .thumb-strip::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+    .thumb-item {
+      width: 72px;
+      height: 40.5px;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0.45;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      background: #1e293b;
+    }
+    .thumb-item:hover {
+      opacity: 0.8;
+      transform: translateY(-2px);
+    }
+    .thumb-item.active {
+      opacity: 1;
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .shortcut-pill {
+      font-size: 11px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    kbd {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #cbd5e1;
+      font-family: monospace;
+      font-size: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Print styling */
+    @media print {
+      body {
+        overflow: visible;
+        background: white;
+      }
+      header.deck-bar, footer.bottom-bar, .nav-arrow {
+        display: none !important;
+      }
+      .main-viewport {
+        padding: 0;
+        background: none;
+      }
+      .slide-frame {
+        max-width: 100% !important;
+        max-height: 100% !important;
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="deck-bar">
+    <div class="brand-group">
+      <div class="brand-logo">B2</div>
+      <div class="brand-title">BoloBharo V2 Presentation</div>
+      <div class="brand-badge">Wispr Flow Hackathon</div>
+    </div>
+
+    <div class="nav-links">
+      <a href="/" target="_blank" class="nav-btn">🎙 ASHA Console</a>
+      <a href="/anm" target="_blank" class="nav-btn">🏥 ANM Supervisor</a>
+      <a href="/intro" target="_blank" class="nav-btn">⚡ Voice Sampler</a>
+      <a href="/api/v1/fhir/Bundle" id="linkFhir" target="_blank" class="nav-btn">📑 FHIR R4 Bundle</a>
+      <a href="/download/presentation.pptx" id="linkDownload" download class="nav-btn primary">⬇ Download PPTX</a>
+    </div>
+  </header>
+
+  <main class="main-viewport">
+    <button class="nav-arrow prev" id="btnPrev" title="Previous Slide (Left Arrow)">❮</button>
+    <div class="slide-frame" id="slideFrame">
+      <img id="activeSlideImg" src="/static/slides/slide_1.png" alt="Slide 1">
+    </div>
+    <button class="nav-arrow next" id="btnNext" title="Next Slide (Right Arrow or Space)">❯</button>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="counter-badge">
+      SLIDE <span class="current" id="lblCurrent">1</span> / <span id="lblTotal">8</span>
+    </div>
+
+    <div class="thumb-strip" id="thumbStrip">
+      <!-- Generated via JS -->
+    </div>
+
+    <div class="controls-group">
+      <div class="shortcut-pill">
+        <kbd>←</kbd> <kbd>→</kbd> Navigate &nbsp;|&nbsp; <kbd>Space</kbd> Next &nbsp;|&nbsp; <kbd>F</kbd> Fullscreen
+      </div>
+      <button class="nav-btn" id="btnFullscreen" title="Toggle Fullscreen">⛶ Fullscreen</button>
+    </div>
+  </footer>
+
+  <script>
+    const TOTAL_SLIDES = 8;
+    let currentSlide = 1;
+
+    const imgElement = document.getElementById("activeSlideImg");
+    const lblCurrent = document.getElementById("lblCurrent");
+    const thumbStrip = document.getElementById("thumbStrip");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+
+    // Initialize thumbnails
+    for (let i = 1; i <= TOTAL_SLIDES; i++) {
+      const thumb = document.createElement("div");
+      thumb.className = `thumb-item ${i === 1 ? 'active' : ''}`;
+      thumb.dataset.slide = i;
+      thumb.innerHTML = `<img src="/static/slides/slide_${i}.png" alt="Slide ${i}">`;
+      thumb.addEventListener("click", () => goToSlide(i));
+      thumbStrip.appendChild(thumb);
+    }
+
+    function goToSlide(n) {
+      if (n < 1) n = 1;
+      if (n > TOTAL_SLIDES) n = TOTAL_SLIDES;
+      currentSlide = n;
+
+      // Update image
+      imgElement.style.opacity = 0.5;
+      imgElement.src = `/static/slides/slide_${currentSlide}.png`;
+      imgElement.onload = () => {
+        imgElement.style.opacity = 1;
+      };
+
+      // Update counter
+      lblCurrent.textContent = currentSlide;
+
+      // Update thumbnails
+      const thumbs = thumbStrip.querySelectorAll(".thumb-item");
+      thumbs.forEach((th, idx) => {
+        if (idx + 1 === currentSlide) {
+          th.classList.add("active");
+          th.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          th.classList.remove("active");
+        }
+      });
+    }
+
+    btnPrev.addEventListener("click", () => goToSlide(currentSlide - 1));
+    btnNext.addEventListener("click", () => goToSlide(currentSlide + 1));
+
+    // Keyboard navigation
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        goToSlide(1);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        goToSlide(TOTAL_SLIDES);
+      } else if (e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        toggleFullscreen();
+      }
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    btnFullscreen.addEventListener("click", toggleFullscreen);
+
+    // Dynamic backend link handling
+    const apiBase = window.BOLOBHARO_API_URL || (localStorage.getItem("bolobharo_api_url") || "");
+    if (apiBase) {
+      const fhirEl = document.getElementById("linkFhir");
+      if (fhirEl) fhirEl.href = apiBase + "/api/v1/fhir/Bundle";
+      const dlEl = document.getElementById("linkDownload");
+      if (dlEl) dlEl.href = apiBase + "/download/presentation.pptx";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/api/:match*",
+      "destination": "https://bolobharo-backend.onrender.com/api/:match*"
+    },
+    {
+      "source": "/download/:match*",
+      "destination": "https://bolobharo-backend.onrender.com/download/:match*"
+    },
+    {
+      "source": "/anm",
+      "destination": "/anm.html"
+    },
+    {
+      "source": "/intro",
+      "destination": "/intro.html"
+    },
+    {
+      "source": "/presentation",
+      "destination": "/presentation.html"
+    },
+    {
+      "source": "/slides",
+      "destination": "/presentation.html"
+    }
+  ]
+}

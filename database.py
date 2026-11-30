@@ -22,32 +22,133 @@ def _obs_value(stored):
         return {"True": True, "False": False}.get(stored, stored)
 
 
-DB_PATH = os.environ.get("DATABASE_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bolobharo.db"))
+try:
+    import psycopg2
+    from psycopg2.extras import RealDictCursor
+    HAVE_PSYCOPG2 = True
+except ImportError:
+    HAVE_PSYCOPG2 = False
+
+
+def _translate_to_pg(sql: str) -> str:
+    """Translates SQLite DDL/DML syntax to PostgreSQL compatible syntax."""
+    s = sql.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+    s = s.replace("AUTOINCREMENT", "")
+    s = s.replace("?", "%s")
+    return s
+
+
+class PostgresCursorWrapper:
+    def __init__(self, raw_cur):
+        self._cur = raw_cur
+
+    def execute(self, sql: str, params=None):
+        if sql.strip().upper().startswith("PRAGMA"):
+            return self
+        pg_sql = _translate_to_pg(sql)
+        if params is not None:
+            self._cur.execute(pg_sql, params)
+        else:
+            self._cur.execute(pg_sql)
+        return self
+
+    def fetchone(self):
+        return self._cur.fetchone()
+
+    def fetchall(self):
+        return self._cur.fetchall()
+
+    def fetchmany(self, size=None):
+        return self._cur.fetchmany(size) if size else self._cur.fetchmany()
+
+    @property
+    def rowcount(self):
+        return self._cur.rowcount
+
+    @property
+    def description(self):
+        return self._cur.description
+
+    def close(self):
+        self._cur.close()
+
+
+class PostgresConnectionWrapper:
+    def __init__(self, raw_conn):
+        self._conn = raw_conn
+
+    def cursor(self):
+        return PostgresCursorWrapper(self._conn.cursor())
+
+    def execute(self, sql: str, params=None):
+        cur = self.cursor()
+        cur.execute(sql, params)
+        return cur
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
+
+    def __enter__(self):
+        self._conn.__enter__()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        return self._conn.__exit__(exc_type, exc_val, exc_tb)
+
+
+DB_URL_OR_PATH = os.environ.get("DATABASE_URL") or os.environ.get("DATABASE_PATH") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bolobharo.db")
+DB_PATH = DB_URL_OR_PATH
 
 
 class Database:
-    """Manages SQLite database connection, relational schema, and transactional operations."""
+    """Manages SQLite or PostgreSQL database connection, relational schema, and transactional operations."""
 
     def __init__(self, db_path: str = DB_PATH):
         self.db_path = db_path
+        self._is_postgres = str(db_path).startswith("postgres://") or str(db_path).startswith("postgresql://")
         self._mem_conn = None
-        if db_path == ":memory:":
+        if self._is_postgres:
+            if not HAVE_PSYCOPG2:
+                raise RuntimeError("psycopg2 is required for PostgreSQL connections. Install it via pip install psycopg2-binary.")
+            self.pg_url = str(db_path)
+            if self.pg_url.startswith("postgres://"):
+                self.pg_url = "postgresql://" + self.pg_url[len("postgres://"):]
+        elif db_path == ":memory:":
             self._mem_conn = sqlite3.connect(":memory:")
             self._mem_conn.row_factory = sqlite3.Row
             self._mem_conn.execute("PRAGMA foreign_keys = ON;")
         else:
-            os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
+            file_path = str(db_path)
+            if file_path.startswith("sqlite:///"):
+                file_path = file_path[len("sqlite:///"): ]
+            self.sqlite_file = file_path
+            os.makedirs(os.path.dirname(os.path.abspath(file_path)), exist_ok=True)
         self.init_schema()
 
     @contextlib.contextmanager
     def get_connection(self):
-        """`with db.get_connection() as conn:` commits on success, rolls back on error, and closes the
-        file connection (sqlite3's own context manager never closes, leaking handles and locking the file)."""
+        """Yields a connection that commits on success, rolls back on error, and closes cleanly."""
+        if self._is_postgres:
+            conn = psycopg2.connect(self.pg_url, cursor_factory=RealDictCursor)
+            wrapper = PostgresConnectionWrapper(conn)
+            try:
+                with wrapper:
+                    yield wrapper
+            finally:
+                wrapper.close()
+            return
+
         if self._mem_conn:
             with self._mem_conn:
                 yield self._mem_conn
             return
-        conn = sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(getattr(self, "sqlite_file", self.db_path))
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
         try:

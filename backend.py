@@ -146,13 +146,49 @@ app = FastAPI(
     version="2.0.0"
 )
 
+cors_origins_env = os.environ.get("CORS_ORIGINS", "*")
+if cors_origins_env == "*":
+    allowed_origins = ["*"]
+    allow_creds = False
+else:
+    allowed_origins = [orig.strip() for orig in cors_origins_env.split(",") if orig.strip()]
+    allow_creds = True
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials=allow_creds,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/api/health")
+def health_check():
+    """Production health check endpoint verifying database connectivity and service readiness."""
+    db_ok = False
+    db_err = None
+    try:
+        with db.get_connection() as conn:
+            conn.execute("SELECT 1")
+            db_ok = True
+    except Exception as e:
+        db_err = str(e)
+
+    return {
+        "status": "healthy" if db_ok else "degraded",
+        "service": "BoloBharo V2 Backend",
+        "version": "2.0.0",
+        "database": {
+            "type": "postgresql" if db._is_postgres else "sqlite",
+            "connected": db_ok,
+            "error": db_err
+        },
+        "features": {
+            "stt_provider": "sarvam" if os.environ.get("SARVAM_API_KEY") else "browser_or_offline",
+            "active_form": os.environ.get("BOLOBHARO_FORM", "hbnc")
+        }
+    }
 
 
 # ------------------ PYDANTIC V2 SCHEMAS ------------------
@@ -1314,7 +1350,6 @@ def legacy_reset_records():
         conn.execute("DELETE FROM visits;")
         conn.commit()
     return {"ok": True}
-    return {"ok": True}
 
 
 # ------------------ FRONTEND ROUTES & STATIC FILES ------------------
@@ -1333,6 +1368,19 @@ def serve_asha_app():
 @app.get("/anm/", response_class=HTMLResponse)
 def serve_anm_dashboard():
     return FileResponse(os.path.join(STATIC_DIR, "anm.html"))
+
+
+@app.get("/presentation", response_class=HTMLResponse)
+@app.get("/presentation/", response_class=HTMLResponse)
+@app.get("/slides", response_class=HTMLResponse)
+def serve_presentation():
+    return FileResponse(os.path.join(STATIC_DIR, "presentation.html"))
+
+
+@app.get("/download/presentation.pptx")
+def download_presentation_pptx():
+    pptx_path = os.path.join(ROOT, "BoloBharo_V2_Presentation.pptx")
+    return FileResponse(pptx_path, media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation", filename="BoloBharo_V2_Presentation.pptx")
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static_dir")

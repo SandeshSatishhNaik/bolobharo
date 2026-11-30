@@ -1,0 +1,74 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/api/:match*",
+      "destination": "https://bolobharo-backend.onrender.com/api/:match*"
+    },
+    {
+      "source": "/download/:match*",
+      "destination": "https://bolobharo-backend.onrender.com/download/:match*"
+    },
+    {
+      "source": "/anm",
+      "destination": "/static/anm.html"
+    },
+    {
+      "source": "/intro",
+      "destination": "/static/intro.html"
+    },
+    {
+      "source": "/presentation",
+      "destination": "/static/presentation.html"
+    },
+    {
+      "source": "/slides",
+      "destination": "/static/presentation.html"
+    },
+    {
+      "source": "/slides/:match*",
+      "destination": "/static/slides/:match*"
+    },
+    {
+      "source": "/style.css",
+      "destination": "/static/style.css"
+    },
+    {
+      "source": "/app.js",
+      "destination": "/static/app.js"
+    },
+    {
+      "source": "/anm.js",
+      "destination": "/static/anm.js"
+    },
+    {
+      "source": "/",
+      "destination": "/static/index.html"
+    },
+    {
+      "source": "/:match*",
+      "destination": "/static/:match*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        }
+      ]
+    }
+  ]
+}
