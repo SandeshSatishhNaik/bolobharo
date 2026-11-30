@@ -211,8 +211,8 @@ class UnifiedAssistant:
                         else f"आप अभी {curr_ben.get('spoken_name')} की विज़िट में हैं। क्या {other.spoken_name} पर जाना है? वर्तमान विज़िट ड्राफ्ट में सुरक्षित रहेगी।"
                     ),
                 }
-                turn_res = legacy_sess.turn(clean_text, curr_lang)
-                return self._build_result(sess_data, turn_res, "clinical_dialogue", context_switch=switch_info)
+                # Still a clinical answer for the current visit: save it and check its danger signs.
+                return self._clinical_turn(sess_data, clean_text, curr_lang, context_switch=switch_info)
 
         # -------------------------------------------------------------
         # STEP 1: Check for Application Command Intent
@@ -294,12 +294,19 @@ class UnifiedAssistant:
 
             # G. Confirm Visit
             if action == "confirm_visit":
-                # Check if ready to confirm
-                if legacy_sess.state == "confirm" or not legacy_sess.missing():
+                # Save only after she has heard the read-back (state "confirm"); otherwise read it back first.
+                if legacy_sess.state == "confirm":
                     save_res = legacy_sess._save()
                     if save_res.get("record"):
                         self.db.confirm_visit(vid, save_res["record"].get("registers", []), actor_name=legacy_sess.asha)
                     return self._build_result(sess_data, save_res, "confirmation", action="confirm_visit", ui_action={"type": "visit_saved"})
+                if not legacy_sess.missing():
+                    legacy_sess.state, legacy_sess.awaiting = "confirm", None
+                    def make_readback(code):
+                        extra = self.engine.t(code, "notes_count", n=len(legacy_sess.notes)) if legacy_sess.notes else None
+                        return self.engine.readback(legacy_sess.values, code, extra)
+                    return self._build_result(sess_data, legacy_sess.say(text_by_code=make_readback), "command",
+                                              action="review_summary", ui_action={"type": "show_readback"})
                 else:
                     # Still missing fields; explain what is missing before confirming
                     missing_labels = [self.engine.t(curr_lang, f"label_{f}") or f for f in legacy_sess.missing()[:2]]
@@ -378,6 +385,12 @@ class UnifiedAssistant:
         # -------------------------------------------------------------
         # STEP 3: Standard Clinical Dialogue Turn
         # -------------------------------------------------------------
+        return self._clinical_turn(sess_data, clean_text, curr_lang)
+
+    def _clinical_turn(self, sess_data, clean_text, curr_lang, context_switch=None) -> AssistantTurnResult:
+        """One clinical answer: run the dialogue, evaluate rules, persist the draft, confirm on a spoken yes."""
+        legacy_sess: Session = sess_data["legacy_session"]
+        vid = sess_data["visit_id"]
         turn_reply = legacy_sess.turn(clean_text, curr_lang)
         sess_data["history"].append({"user": clean_text, "assistant": turn_reply.get("say"), "state": turn_reply.get("state")})
 
@@ -412,6 +425,7 @@ class UnifiedAssistant:
             turn_reply,
             "clinical_dialogue",
             alerts=combined_alerts,
+            context_switch=context_switch,
         )
 
     # -------------------------------------------------------------

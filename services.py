@@ -138,7 +138,7 @@ SARVAM_FALLBACK_LANGS = {
 
 def tts_route(code, sarvam_supported=True):
     """Best server voice for a language: 'sarvam', 'espeak', or None."""
-    if SARVAM_KEY:
+    if SARVAM_KEY and sarvam_supported:
         return "sarvam"
     if _piper_model(code):
         return "piper"

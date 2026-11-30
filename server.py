@@ -27,7 +27,7 @@ if os.path.exists(_env_file):
             _line = _line.strip()
             if _line and not _line.startswith("#") and "=" in _line:
                 _k, _v = _line.split("=", 1)
-                os.environ.setdefault(_k.strip(), _v.strip())
+                os.environ.setdefault(_k.strip(), _v.strip().strip("'").strip('"'))
 
 import services
 from engine import Engine, Session

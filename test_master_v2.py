@@ -135,7 +135,7 @@ def run_all_tests():
     reopened_v = db_reopened.get_visit("VIS-SUITE-001")
     assert reopened_v is not None
     assert reopened_v["status"] == "confirmed"
-    assert reopened_v["observations"]["baby_weight_grams"] == "2400"
+    assert reopened_v["observations"]["baby_weight_grams"] == 2400
     audits = db_reopened.list_audit_events()
     assert len(audits) >= 3
     print("  ✓ Relational persistence, referral transitions, and restart survival passed.")

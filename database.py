@@ -5,11 +5,21 @@ data integrity constraints, and audit logging.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sqlite3
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
+
+
+def _obs_value(stored):
+    """Observation values are stored as JSON so True stays True and 2100 stays an int.
+    Rows written before that (plain str) come back as-is."""
+    try:
+        return json.loads(stored)
+    except (TypeError, ValueError):
+        return {"True": True, "False": False}.get(stored, stored)
 
 
 DB_PATH = os.environ.get("DATABASE_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bolobharo.db"))
@@ -29,13 +39,22 @@ class Database:
             os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
         self.init_schema()
 
-    def get_connection(self) -> sqlite3.Connection:
+    @contextlib.contextmanager
+    def get_connection(self):
+        """`with db.get_connection() as conn:` commits on success, rolls back on error, and closes the
+        file connection (sqlite3's own context manager never closes, leaking handles and locking the file)."""
         if self._mem_conn:
-            return self._mem_conn
+            with self._mem_conn:
+                yield self._mem_conn
+            return
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
-        return conn
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def init_schema(self) -> None:
         """Create all V2 relational tables and indexes if they do not exist."""
@@ -395,7 +414,7 @@ class Database:
                     conn.execute("""
                     INSERT INTO observations (visit_id, field_key, value_raw, value_normalized)
                     VALUES (?, ?, ?, ?);
-                    """, (visit_id, k, str(v), str(v)))
+                    """, (visit_id, k, str(v), json.dumps(v, ensure_ascii=False)))
             conn.commit()
 
     def confirm_visit(self, visit_id: str, registers: List[Dict[str, Any]], actor_name: str = "ASHA") -> Optional[Dict[str, Any]]:
@@ -415,7 +434,7 @@ class Database:
                 ben_id = row["beneficiary_id"]
                 alerts = json.loads(row["alerts_json"] or "[]")
                 for a in alerts:
-                    ref_id = f"REF-{visit_id[:8]}-{a['id'][:8]}"
+                    ref_id = f"REF-{visit_id}-{a['id']}"
                     conn.execute("""
                     INSERT INTO referrals (id, visit_id, beneficiary_id, alert_id, label, urgency_level, status)
                     VALUES (?, ?, ?, ?, ?, ?, 'pending_acknowledgement')
@@ -444,7 +463,7 @@ class Database:
 
             # Fetch observations
             obs_rows = conn.execute("SELECT field_key, value_normalized FROM observations WHERE visit_id = ?", (visit_id,)).fetchall()
-            d["observations"] = {r["field_key"]: r["value_normalized"] for r in obs_rows}
+            d["observations"] = {r["field_key"]: _obs_value(r["value_normalized"]) for r in obs_rows}
             return d
 
     def list_visits(self, status: Optional[str] = None, alerts_only: bool = False, limit: int = 100) -> List[Dict[str, Any]]:
@@ -481,7 +500,7 @@ class Database:
                 obs_rows = conn.execute(f"SELECT visit_id, field_key, value_normalized FROM observations WHERE visit_id IN ({placeholders})", visit_ids).fetchall()
                 obs_map = {}
                 for o in obs_rows:
-                    obs_map.setdefault(o["visit_id"], {})[o["field_key"]] = o["value_normalized"]
+                    obs_map.setdefault(o["visit_id"], {})[o["field_key"]] = _obs_value(o["value_normalized"])
                 for d in res:
                     d["observations"] = obs_map.get(d["id"], {})
             else:

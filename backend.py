@@ -45,7 +45,8 @@ from beneficiary_intelligence import Beneficiary, BeneficiaryIntelligenceEngine,
 from voice_control_plane import VoiceControlPlane, CommandDomain
 from database import DB_PATH, Database
 from dynamic_forms import DynamicFormManager, FormSchema
-from engine import Engine, Session
+import datetime as _dt
+from engine import IST, Engine, Session
 from export_engine import generate_visit_pdf, generate_visits_csv
 from language_registry import get_language_registry_summary
 from unified_assistant import UnifiedAssistant, AssistantTurnResult
@@ -373,10 +374,12 @@ def build_registers_for_values(engine: Engine, values: Dict[str, Any]) -> List[D
     registers = []
     for r in engine.form.get("registers", []):
         entries = {}
-        for col in r.get("columns", []):
+        if r.get("computed") == "schedule":
+            entries = engine.schedule(values, _dt.datetime.now(IST).date())
+        for col in r.get("fields", []):
             val = values.get(col)
             if val is not None:
-                entries[engine.form.get("fields", {}).get(col, {}).get("label", col)] = engine.format_value(col, val)
+                entries[engine.fields.get(col, {}).get("label", col)] = engine.show(col, val)
         registers.append({"name": r["name"], "entries": entries})
     return registers
 
@@ -459,6 +462,7 @@ def switch_visit_language(visit_id: str, req: VisitLanguageUpdateRequest):
         if not v_db:
             raise HTTPException(status_code=404, detail="Visit not found")
         legacy_sess = Session(LEGACY_ENGINE, v_db["asha_name"], req.language_code)
+        legacy_sess.values.update(v_db.get("observations", {}))
         sess_data = {
             "visit_id": visit_id,
             "beneficiary": db.get_beneficiary(v_db["beneficiary_id"]) if v_db["beneficiary_id"] else None,

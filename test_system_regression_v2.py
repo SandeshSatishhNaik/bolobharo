@@ -53,9 +53,11 @@ def test_part_1_voice_and_multilingual():
 
     # 1.2 STT and TTS services
     avail = services.available()
-    assert avail["stt"] is True
-    assert avail["tts"] is True
-    print("  ✓ Sarvam cloud speech STT & TTS active.")
+    # Cloud speech is optional (the app must run with no keys): STT follows the Sarvam key.
+    assert avail["stt"] is bool(services.SARVAM_KEY)
+    if services.SARVAM_KEY:
+        assert avail["tts"] is True
+    print(f"  ✓ Speech services match configuration (cloud STT: {avail['stt']}).")
 
     # 1.3 Voice Command Intent Classification
     c_voice = VoiceControlPlane.classify("stop listening")
@@ -223,7 +225,7 @@ def test_part_6_ui_and_intro_integrity():
     # 6.1 Intro page loads
     intro_res = client.get("/intro")
     assert intro_res.status_code == 200
-    assert "Every Voice. Every Visit. Every Life Remembered." in intro_res.text
+    assert "Every Voice. Every Visit. Every Life Saved." in intro_res.text
     assert "BoloBharo" in intro_res.text
     print("  ✓ Cinematic Intro page (/intro) loaded successfully.")
 

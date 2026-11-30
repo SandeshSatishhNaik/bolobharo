@@ -51,7 +51,8 @@ def test_speech_services_configuration():
     print("\n[Voice Audit 2/5] Checking Speech Service Configurations...")
     avail = services.available()
     print(f"  Speech Available Status: {avail}")
-    assert avail["stt"] is True, "Sarvam STT must be active"
+    # Cloud speech is optional: it must be on exactly when a Sarvam key is configured.
+    assert avail["stt"] is bool(services.SARVAM_KEY), "Sarvam STT should follow the key"
 
     # Test TTS route selection
     for lang, expected_sarvam in [("hi-IN", True), ("ta-IN", True), ("te-IN", True), ("bn-IN", True), ("ur-IN", False)]:

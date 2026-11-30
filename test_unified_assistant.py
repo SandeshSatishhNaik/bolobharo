@@ -22,24 +22,19 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-BASE_URL = "http://127.0.0.1:8000"
+# In-process client: no server on port 8000 needed.
+from fastapi.testclient import TestClient
+import backend
+
+CLIENT = TestClient(backend.app)
 
 
 def post_json(path, data):
-    url = f"{BASE_URL}{path}"
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(data).encode("utf-8"),
-        headers={"Content-Type": "application/json"}
-    )
-    with urllib.request.urlopen(req) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    return CLIENT.post(path, json=data).json()
 
 
 def get_json(path):
-    url = f"{BASE_URL}{path}"
-    with urllib.request.urlopen(url) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    return CLIENT.get(path).json()
 
 
 class TestUnifiedSingleAssistant(unittest.TestCase):

@@ -16,10 +16,12 @@ for v in voices:
     for ext in (".onnx", ".onnx.json"):
         urllib.request.urlretrieve(f"{base}/{v}{ext}?download=true", "voices/" + v.split("/")[-1] + ext)
 EOF
-COPY engine.py services.py server.py test_engine.py languages.json ./
-COPY forms ./forms
-COPY static ./static
-RUN python test_engine.py
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+# Tests that need no keys and no running server; the build fails if any breaks.
+RUN python test_engine.py && python test_v2_fixes.py && python test_backend_api.py && python test_beneficiary.py \
+    && python test_unified_assistant.py && python test_master_v2.py && rm -rf data
 ENV PORT=8000 PYTHONUNBUFFERED=1 PIPER_VOICES=/app/voices
 EXPOSE 8000
-CMD ["python", "server.py"]
+CMD ["python", "backend.py"]
