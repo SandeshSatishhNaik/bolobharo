@@ -22,6 +22,11 @@ def test_roman_hinglish_and_number_words():
     assert v["feeding_well"] is False and v["breathing_fast"] is False, v
 
 
+def test_bare_hundred_means_one_hundred():
+    for text in ["बच्चा दो किलो सौ ग्राम का है", "bachcha do kilo sau gram", "baby is two kilo hundred grams"]:
+        assert E.extract(text)["baby_weight_grams"] == 2100, (text, E.extract(text))
+
+
 def test_temperature_and_breath_rate():
     v = E.extract("bukhar hai 101 degree, saans 64 baar")
     assert v["fever"] is True and v["temperature_c"] == 38.3 and v["breaths_per_minute"] == 64, v

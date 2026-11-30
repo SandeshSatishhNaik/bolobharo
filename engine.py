@@ -79,6 +79,8 @@ class Engine:
         self.re_day_first = re.compile(r"\bday\s*(\d{1,2})\b")
         self.re_weeks = re.compile(rf"(?<![\d.])(\d{{1,2}})\s*(?:{week})")
         self.re_hundred = re.compile(rf"(\d+)\s+(?:{_alt(self.HUNDRED)})")
+        # "दो किलो सौ ग्राम": a bare "hundred" with no number before it means one hundred.
+        self.re_hundred_bare = re.compile(rf"(?<!\S)(?:{_alt(self.HUNDRED)})(?!\S)")
         self.re_number = re.compile(r"(?<![\d.])(\d{1,4}(?:\.\d+)?)(?!\d)")
         self.re_possessive = re.compile(r"([a-zऀ-ॿ]+)\s+(?:ke|ki|ka|के|की|का)\s+"
                                         r"(?:ghar|घर|bachch|बच्च|baby|beta|beti|बेटा|बेटी)")
@@ -168,7 +170,8 @@ class Engine:
                 out.append(str(int(v)) if v == int(v) else str(v))
             else:
                 out.append(w)
-        return self.re_hundred.sub(lambda m: str(int(m.group(1)) * 100), " ".join(out))
+        t = self.re_hundred.sub(lambda m: str(int(m.group(1)) * 100), " ".join(out))
+        return self.re_hundred_bare.sub("100", t)
 
     def is_neg(self, w):
         return w in self.NEG or any(w.endswith(s) and w != s for s in self.NEG_SUFFIX)
