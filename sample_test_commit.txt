@@ -1,0 +1,1 @@
+This is a sample test commit made to verify the commit and push workflow to GitHub.
